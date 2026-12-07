@@ -1,0 +1,12 @@
+{
+  "dashboard": "https://tap-sns-dashboard.vercel.app",
+  "runner_token": "여기에 Vercel 환경변수 RUNNER_TOKEN과 같은 값",
+  "dgrid_key": "여기에 포키 DGrid API 키",
+  "dgrid_model": "anthropic/claude-sonnet-5.5",
+  "folder": "~/TAP-SNS/게시물",
+  "aside_profile": "",
+  "aside_bin": "",
+  "poll_minutes": 5,
+  "collect_time": "09:00",
+  "dry_run": true
+}

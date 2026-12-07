@@ -4,6 +4,8 @@
 // POST ?action=start      {id}     → 게시 시작 표시(중복 게시 방지)
 // POST ?action=result     {id, ig:{ok,url,error}, x:{ok,url,error}}
 // POST ?action=login      {ig:'ok'|'expired', x:'ok'|'expired'}
+// POST ?action=alert      {text}   → 팀 텔레그램 알림
+// POST ?action=perf       {account, posts, insights} → 성과 저장
 const L = require('./_lib');
 const Q = require('./_queue');
 
@@ -40,6 +42,12 @@ module.exports = async (req, res) => {
         }
       }
       await L.redis(['SET', L.P + 'login:status', JSON.stringify({ ...prev, ...st })]);
+      return L.send(res, 200, { ok: true });
+    }
+
+    if (action === 'alert') {
+      const text = String(b.text || '').slice(0, 500);
+      if (text) await L.notify(text);
       return L.send(res, 200, { ok: true });
     }
 

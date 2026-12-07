@@ -7,3 +7,8 @@ node_modules/
 .vercel
 .env*
 preview/dist/
+runner/config.json
+runner/state.json
+runner/*.log
+runner/*.log.old
+runner/__pycache__/

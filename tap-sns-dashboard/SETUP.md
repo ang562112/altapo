@@ -25,7 +25,6 @@
 | `SESSION_SECRET` | 아무도 모르는 긴 임의 문자열(40자 이상). 예: 비밀번호 생성기로 만든 값 |
 | `SIGNUP_CODE` | 팀 가입 코드. 세 사람에게만 알려 준다 |
 | `RUNNER_TOKEN` | 포키 PC 실행기 전용 임의 문자열(30자 이상). 실행기 설정에도 같은 값을 넣는다 |
-| `DGRID_API_KEY` | 포키의 DGrid API 키 (AI 캡션, 3단계부터 사용) |
 | `TG_BOT_TOKEN` | 4번에서 받은 봇 토큰 |
 | `TG_BOT_USERNAME` | 봇 아이디(`@` 빼고) |
 | `TG_WEBHOOK_SECRET` | 임의 문자열(영문·숫자 20자 이상) |
@@ -47,6 +46,5 @@
 2. 상단에 인스타그램·X 아이디를 입력하고 저장.
 3. 설정 탭에서 캡션 언어, 말투, 해시태그 개수, 게시 시각을 정한다.
 
-## 6. 포키 PC 준비 (2단계 이후 안내 추가 예정)
-- Aside 설치 → 이 대시보드 전용 프로필 만들기 → 그 프로필에서 인스타그램과 X에 한 번 로그인(비밀번호는 Aside가 보관).
-- PC는 켜 두고 잠자기 모드를 끈다.
+## 6. 포키 맥 실행기
+`runner/README.md`대로 설치한다(Aside 전용 프로필 로그인, config.json, `bash install_mac.sh`). AI 캡션용 DGrid 키는 Vercel이 아니라 맥의 config.json에 넣는다.
