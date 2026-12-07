@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAP SNS 데스크</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--line:#262a33;--text:#e8eaf0;--sub:#9097a6;--accent:#7c9cff;--ok:#3ecf8e;--warn:#f5a524;--bad:#f0616d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:14px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{background:var(--accent);color:#0b0d12;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button:disabled{opacity:.5;cursor:default}
+  input,select,textarea{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+  label{display:block;color:var(--sub);font-size:12px;margin:0 0 4px}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .row>*{flex:1 1 180px}
+  .muted{color:var(--sub)}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+  .b-ok{color:var(--ok);border-color:#1f5f45}.b-warn{color:var(--warn);border-color:#6b5317}.b-bad{color:var(--bad);border-color:#6b2a30}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:20px;margin:0}
+  .count{display:flex;align-items:center;gap:10px}
+  .bar{width:180px;height:8px;background:#0c0e12;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  nav{display:flex;gap:6px;margin:16px 0}
+  nav button{background:transparent;color:var(--sub);border:1px solid transparent}
+  nav button.on{color:var(--text);border-color:var(--line);background:var(--panel)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .empty{padding:40px;text-align:center;color:var(--sub)}
+  .msg{margin-top:8px;font-size:13px;min-height:18px}
+  .msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+  #login{max-width:360px;margin:12vh auto}
+  .tglist{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div id="login" class="card hidden">
+  <h1 style="margin-bottom:14px">TAP SNS 데스크</h1>
+  <div style="display:grid;gap:10px">
+    <div><label>이름</label><input id="ln"></div>
+    <div><label>비밀번호</label><input id="lp" type="password"></div>
+    <div id="codeBox" class="hidden"><label>팀 가입 코드</label><input id="lc"></div>
+    <button id="lb">로그인</button>
+    <button id="ls" class="ghost">처음이면 가입하기</button>
+    <div id="lm" class="msg err"></div>
+  </div>
+</div>
+
+<div id="app" class="wrap hidden">
+  <header>
+    <div><h1>TAP SNS 데스크</h1><div class="muted">인스타그램 · X 같은 시각 하루 1개</div></div>
+    <div class="count">
+      <div>
+        <div id="cntText" style="font-weight:600"></div>
+        <div class="bar"><i id="cntBar" style="width:0"></i></div>
+      </div>
+      <span id="who" class="muted"></span>
+      <button class="ghost" id="logout">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 상단 연결 영역 -->
+  <section class="card">
+    <div class="row">
+      <div><label>인스타그램 아이디</label><input id="ig" placeholder="@아이디"></div>
+      <div><label>X 아이디</label><input id="x" placeholder="@아이디"></div>
+      <div style="flex:0 0 auto"><button id="saveAcc">저장</button></div>
+    </div>
+    <div class="row" style="margin-top:12px;align-items:flex-start">
+      <div>
+        <label>로그인 상태 (포키 PC의 Aside 전용 프로필)</label>
+        <div>인스타 <span id="stIg" class="badge">확인 전</span> &nbsp; X <span id="stX" class="badge">확인 전</span></div>
+        <div class="muted" style="font-size:12px;margin-top:4px">비밀번호는 여기 저장하지 않습니다. 포키 PC의 Aside에서 한 번 로그인하면 Aside가 보관합니다.</div>
+      </div>
+      <div>
+        <label>실패 알림 텔레그램</label>
+        <div class="row" style="gap:8px"><button id="tgBtn" class="ghost" style="flex:0 0 auto">텔레그램 연결</button><button id="tgOff" class="ghost hidden" style="flex:0 0 auto">내 연결 해제</button></div>
+        <ul id="tgList" class="tglist muted"></ul>
+      </div>
+      <div>
+        <label>게시 실행기</label>
+        <div><span id="runner" class="badge">연결 전</span></div>
+      </div>
+    </div>
+    <div id="accMsg" class="msg"></div>
+  </section>
+
+  <nav>
+    <button data-tab="queue" class="on">게시 대기열</button>
+    <button data-tab="perf">성과데스크</button>
+    <button data-tab="backlog">기획 백로그</button>
+    <button data-tab="settings">설정</button>
+  </nav>
+
+  <section id="tab-queue" class="card"><div class="empty">게시 실행기가 포키 PC의 게시물 폴더를 읽으면 여기에 순서대로 표시됩니다. (2단계에서 연결)</div></section>
+  <section id="tab-perf" class="card hidden"><div class="empty">성과 수집이 시작되면 계정 요약·도달 버블 차트·주제/포맷 분석·상세 표·릴스 훅 분석이 표시됩니다. (5단계)</div></section>
+  <section id="tab-backlog" class="card hidden"><div class="empty">아이디어 → 기획 → 촬영 → 편집 → 발행 완료 칸반 (5단계)</div></section>
+
+  <section id="tab-settings" class="card hidden">
+    <div class="grid2">
+      <div><label>인스타 캡션 언어</label><select id="sIgLang"><option value="ko">한국어</option><option value="en">영어</option><option value="ko+en">한국어+영어</option></select></div>
+      <div><label>X 캡션 언어</label><select id="sXLang"><option value="ko">한국어</option><option value="en">영어</option><option value="ko+en">한국어+영어</option></select></div>
+      <div><label>말투</label><input id="sTone" placeholder="예: 친근하고 가볍게"></div>
+      <div><label>이모지</label><select id="sEmoji"><option>없음</option><option>조금</option><option>보통</option><option>많이</option></select></div>
+      <div><label>해시태그 개수 (0~30)</label><input id="sTags" type="number" min="0" max="30"></div>
+      <div><label>게시 시각 (인스타·X 동시, 하루 1개)</label><input id="sTime" type="time"></div>
+      <div><label>고정 해시태그 (쉼표로 구분)</label><input id="sFixed" placeholder="#korea, #reels"></div>
+      <div><label>금지어 (쉼표로 구분)</label><input id="sBan"></div>
+      <div style="grid-column:1/-1"><label>캡션 끝 고정 문구</label><input id="sLine" placeholder="예: 더 보기는 프로필 링크에서"></div>
+    </div>
+    <div class="row" style="margin-top:14px;align-items:center">
+      <div style="flex:0 0 auto"><button id="saveSet">설정 저장</button></div>
+      <div class="muted" id="autoLine"></div>
+    </div>
+    <div id="setMsg" class="msg"></div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let signup = false, S = null;
+
+async function api(path, opt = {}) {
+  const r = await fetch(path, { ...opt, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('오류 ' + r.status));
+  return j;
+}
+function msg(el, text, ok) { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function badge(el, st) {
+  const map = { ok: ['정상', 'b-ok'], expired: ['만료', 'b-bad'], unknown: ['확인 전', ''] };
+  const [t, c] = map[st] || map.unknown; el.textContent = t; el.className = 'badge ' + c;
+}
+function ago(ms) { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : Math.round(m / 60) + '시간 전'; }
+
+async function boot() {
+  try {
+    const { me } = await api('/api/auth?action=me');
+    if (!me) return showLogin();
+    $('who').textContent = me + '님';
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    await load();
+  } catch (e) { showLogin(e.message); }
+}
+function showLogin(err) { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); if (err) msg($('lm'), err); }
+
+async function load() {
+  const d = await api('/api/settings');
+  S = d.settings;
+  $('ig').value = S.accounts.ig.handle ? '@' + S.accounts.ig.handle : '';
+  $('x').value = S.accounts.x.handle ? '@' + S.accounts.x.handle : '';
+  badge($('stIg'), (d.login.ig || {}).state); badge($('stX'), (d.login.x || {}).state);
+  const r = $('runner');
+  if (!d.runnerSeen) { r.textContent = '연결 전'; r.className = 'badge'; }
+  else { const late = Date.now() - d.runnerSeen > 30 * 60000; r.textContent = ago(d.runnerSeen) + ' 확인'; r.className = 'badge ' + (late ? 'b-bad' : 'b-ok'); }
+  $('tgBtn').disabled = !d.botReady; $('tgBtn').title = d.botReady ? '' : '팀 알림 봇 준비 전';
+  $('tgList').innerHTML = d.telegram.length ? d.telegram.map((t) => `<li>✓ ${esc(t.name)} ${esc(t.tgUser)}</li>`).join('') : '<li>연결된 사람 없음</li>';
+  const mine = d.telegram.some((t) => t.name + '님' === $('who').textContent);
+  $('tgOff').classList.toggle('hidden', !mine);
+  // 카운트다운
+  const a = S.auto;
+  $('cntText').textContent = a.enabled ? '자동 포스팅 중' : `자동 포스팅 전환까지 ${a.streak}/${a.target}`;
+  $('cntBar').style.width = Math.min(100, a.streak / a.target * 100) + '%';
+  $('autoLine').textContent = a.enabled ? '자동 포스팅이 켜져 있습니다.' : `승인 후 양쪽 게시 성공이 ${a.target}건 연속되면 자동 포스팅으로 전환됩니다. 실패·거절·문제 신고 시 0부터 다시 셉니다.`;
+  // 설정
+  const c = S.caption;
+  $('sIgLang').value = c.ig.lang; $('sXLang').value = c.x.lang; $('sTone').value = c.tone; $('sEmoji').value = c.emoji;
+  $('sTags').value = c.hashtagCount; $('sTime').value = S.schedule.time; $('sFixed').value = c.fixedTags.join(', ');
+  $('sBan').value = c.bannedWords.join(', '); $('sLine').value = c.fixedLine;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+
+$('ls').onclick = () => { signup = !signup; $('codeBox').classList.toggle('hidden', !signup); $('lb').textContent = signup ? '가입하기' : '로그인'; $('ls').textContent = signup ? '로그인으로 돌아가기' : '처음이면 가입하기'; };
+$('lb').onclick = async () => {
+  try {
+    const body = { name: $('ln').value, password: $('lp').value, code: $('lc').value };
+    await api('/api/auth?action=' + (signup ? 'signup' : 'login'), { method: 'POST', body: JSON.stringify(body) });
+    boot();
+  } catch (e) { msg($('lm'), e.message); }
+};
+$('lp').onkeydown = (e) => { if (e.key === 'Enter') $('lb').click(); };
+$('logout').onclick = async () => { await api('/api/auth?action=logout', { method: 'POST' }); location.reload(); };
+
+$('saveAcc').onclick = async () => {
+  try { await api('/api/settings', { method: 'POST', body: JSON.stringify({ accounts: { ig: { handle: $('ig').value }, x: { handle: $('x').value } } }) }); msg($('accMsg'), '저장했습니다', true); load(); }
+  catch (e) { msg($('accMsg'), e.message); }
+};
+$('tgBtn').onclick = async () => {
+  try { const d = await api('/api/telegram?action=connect'); if (d.ready) { window.open(d.link, '_blank'); msg($('accMsg'), '텔레그램에서 시작(Start)을 누른 뒤 이 화면을 새로고침하세요. 링크는 15분간 유효합니다.', true); } else msg($('accMsg'), '팀 알림 봇이 아직 준비되지 않았습니다'); }
+  catch (e) { msg($('accMsg'), e.message); }
+};
+$('tgOff').onclick = async () => { try { await api('/api/telegram?action=unlink', { method: 'POST' }); load(); } catch (e) { msg($('accMsg'), e.message); } };
+$('saveSet').onclick = async () => {
+  try {
+    await api('/api/settings', { method: 'POST', body: JSON.stringify({
+      caption: { ig: { lang: $('sIgLang').value }, x: { lang: $('sXLang').value }, tone: $('sTone').value, emoji: $('sEmoji').value,
+        hashtagCount: Number($('sTags').value), fixedTags: $('sFixed').value, bannedWords: $('sBan').value, fixedLine: $('sLine').value },
+      schedule: { time: $('sTime').value } }) });
+    msg($('setMsg'), '저장했습니다', true); load();
+  } catch (e) { msg($('setMsg'), e.message); }
+};
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+  ['queue', 'perf', 'backlog', 'settings'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+});
+boot();
+</script>
+</body>
+</html>
