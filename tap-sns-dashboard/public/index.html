@@ -36,7 +36,7 @@
   .msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
   #login{max-width:360px;margin:12vh auto}
   .tglist{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
-  .hidden{display:none}
+  .hidden{display:none!important}
   .qi{display:grid;grid-template-columns:28px 72px 1fr auto;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#12151b}
   .qi.drag{opacity:.4}.qi.over{border-color:var(--accent)}
   .qi .h{cursor:grab;color:var(--sub);text-align:center;user-select:none;padding-top:20px}
@@ -140,6 +140,13 @@
   </section>
 </div>
 
+<div id="dlg" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9">
+  <div class="card" style="max-width:420px;width:100%">
+    <div id="dlgText" style="margin-bottom:12px;white-space:pre-wrap"></div>
+    <input id="dlgIn" type="datetime-local" class="hidden" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" id="dlgNo">취소</button><button id="dlgYes">확인</button></div>
+  </div>
+</div>
 <script>
 const $ = (id) => document.getElementById(id);
 let signup = false, S = null;
@@ -228,6 +235,16 @@ document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
   ['queue', 'perf', 'backlog', 'settings'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
 });
+// 확인·입력 대화상자(브라우저 기본 confirm/prompt 대신)
+function ask(text, input) {
+  return new Promise((done) => {
+    $('dlgText').textContent = text; $('dlgIn').classList.toggle('hidden', !input); $('dlgIn').value = '';
+    $('dlg').classList.remove('hidden');
+    const close = (v) => { $('dlg').classList.add('hidden'); $('dlgYes').onclick = $('dlgNo').onclick = null; done(v); };
+    $('dlgYes').onclick = () => close(input ? $('dlgIn').value : true);
+    $('dlgNo').onclick = () => close(input ? null : false);
+  });
+}
 // ---- 게시 대기열 ----
 let Qd = null, showDone = false, editing = null;
 const KIND = { reel: '릴스', photo: '사진', carousel: '캐러셀' };
@@ -295,15 +312,15 @@ function bindQueue() {
         if (editing === id) { const ig = $('eIg').value, x = $('eX').value; editing = null; await act('caption', { id, ig, x }); }
         else { editing = id; renderQueue(); }
       } else if (a === 'sched') {
-        const v = prompt('예약 시각 (예: 2026-12-10 19:00). 비우면 자동 배정으로 돌아갑니다.');
+        const v = await ask('예약 시각을 고르세요. 비워 두고 확인하면 자동 배정으로 돌아갑니다.', true);
         if (v === null) return;
         if (!v.trim()) return act('schedule', { id, at: null });
-        const t = new Date(v.trim().replace(' ', 'T')).getTime();
+        const t = new Date(v.trim()).getTime();
         if (!Number.isFinite(t)) return msg($('qMsg'), '시각 형식이 올바르지 않습니다');
         act('schedule', { id, at: t });
-      } else if (a === 'reject') { if (confirm('거절하면 자동 전환 카운트가 0으로 돌아갑니다. 거절할까요?')) act('reject', { id }); }
-      else if (a === 'report') { if (confirm('문제를 신고하면 자동 포스팅이 꺼지고 카운트가 0으로 돌아갑니다. 신고할까요?')) act('report', { id }); }
-      else if (a === 'postnow') { if (confirm('승인하고 바로 인스타·X에 올릴까요? (실행기가 다음 확인 때 게시)')) act('postnow', { id }); }
+      } else if (a === 'reject') { if (await ask('거절하면 자동 전환 카운트가 0으로 돌아갑니다. 거절할까요?')) act('reject', { id }); }
+      else if (a === 'report') { if (await ask('문제를 신고하면 자동 포스팅이 꺼지고 카운트가 0으로 돌아갑니다. 신고할까요?')) act('report', { id }); }
+      else if (a === 'postnow') { if (await ask('승인하고 바로 인스타·X에 올릴까요? (실행기가 다음 확인 때 게시)')) act('postnow', { id }); }
       else act(a, { id });
     });
     el.ondragstart = (e) => { el.classList.add('drag'); e.dataTransfer.setData('text/plain', id); };
