@@ -138,7 +138,7 @@
       else if (action === 'schedule') { if (b.at) it.scheduledAt = b.at; else delete it.scheduledAt; }
       else if (action === 'caption') it.captions = { ig: b.ig, x: b.x };
       else if (action === 'report') { S.auto.streak = 0; S.auto.enabled = false; it.reported = true; }
-      else if (action === 'retry') { it.status = 'approved'; it.approvedBy = me; it.error = ''; }
+      else if (action === 'retry') { it.status = 'approved'; it.approvedBy = me; it.error = ''; it.postNow = true; }
       return json({ ok: true });
     }
     return json({ error: 'preview' }, 404);

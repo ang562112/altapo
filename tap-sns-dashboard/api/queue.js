@@ -7,7 +7,7 @@
 // POST ?action=schedule    {id, at}     예약 시각 지정(at=null이면 자동 배정으로)
 // POST ?action=caption     {id, ig, x}  캡션 수정
 // POST ?action=report      {id}         게시 후 문제 신고(카운트 0, 자동 모드 해제)
-// POST ?action=retry       {id}         실패 항목 다시 시도(승인 상태로)
+// POST ?action=retry       {id}         실패 항목 다시 시도(승인 + 바로 올리기)
 // POST ?action=demo                     대기열이 비었을 때 가상 항목 3개 추가 / ?action=cleardemo 가상 항목 삭제
 const L = require('./_lib');
 const Q = require('./_queue');
@@ -102,7 +102,7 @@ module.exports = async (req, res) => {
         break;
       case 'retry':
         if (it.status !== 'failed') return L.send(res, 400, { error: '실패한 항목만 다시 시도할 수 있습니다' });
-        it.status = 'approved'; it.approvedBy = me; it.error = '';
+        it.status = 'approved'; it.approvedBy = me; it.error = ''; it.postNow = true; // 다시 시도는 다음 확인 때 바로
         break;
       default:
         return L.send(res, 400, { error: 'unknown action' });
