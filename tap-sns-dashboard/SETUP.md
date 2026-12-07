@@ -24,6 +24,7 @@
 |---|---|
 | `SESSION_SECRET` | 아무도 모르는 긴 임의 문자열(40자 이상). 예: 비밀번호 생성기로 만든 값 |
 | `SIGNUP_CODE` | 팀 가입 코드. 세 사람에게만 알려 준다 |
+| `RUNNER_TOKEN` | 포키 PC 실행기 전용 임의 문자열(30자 이상). 실행기 설정에도 같은 값을 넣는다 |
 | `DGRID_API_KEY` | 포키의 DGrid API 키 (AI 캡션, 3단계부터 사용) |
 | `TG_BOT_TOKEN` | 4번에서 받은 봇 토큰 |
 | `TG_BOT_USERNAME` | 봇 아이디(`@` 빼고) |

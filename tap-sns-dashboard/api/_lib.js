@@ -148,6 +148,24 @@ async function audit(who, what) {
   await redis(['LTRIM', P + 'audit', 0, 499]);
 }
 
+// ---- 텔레그램 ----
+async function tgSend(chatId, text) {
+  const tok = process.env.TG_BOT_TOKEN;
+  if (!tok) return;
+  await fetch(`https://api.telegram.org/bot${tok}/sendMessage`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text }),
+  }).catch(() => {});
+}
+// 연결된 모든 팀원에게 알림
+async function notify(text) {
+  if (!process.env.TG_BOT_TOKEN) return;
+  const arr = (await redis(['HGETALL', P + 'tg'])) || [];
+  for (let i = 1; i < arr.length; i += 2) {
+    try { await tgSend(JSON.parse(arr[i]).chatId, text); } catch (e) { /* skip */ }
+  }
+}
+
 async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch (e) { return {}; } }
@@ -163,5 +181,5 @@ function send(res, code, obj) {
 
 module.exports = {
   P, redis, hasStore, makeSession, readSession, sessionCookie, hashPassword, checkPassword, safeEqual,
-  defaultSettings, mergeSettings, getSettings, putSettings, audit, readBody, send,
+  defaultSettings, mergeSettings, getSettings, putSettings, audit, readBody, send, tgSend, notify,
 };

@@ -5,15 +5,6 @@
 const crypto = require('crypto');
 const L = require('./_lib');
 
-async function tgSend(chatId, text) {
-  const tok = process.env.TG_BOT_TOKEN;
-  if (!tok) return;
-  await fetch(`https://api.telegram.org/bot${tok}/sendMessage`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text }),
-  }).catch(() => {});
-}
-
 module.exports = async (req, res) => {
   try {
     if (!L.hasStore()) return L.send(res, 503, { error: '서버 설정이 아직 끝나지 않았습니다' });
@@ -50,9 +41,9 @@ module.exports = async (req, res) => {
         const tgUser = msg.from && msg.from.username ? '@' + msg.from.username : '';
         await L.redis(['HSET', L.P + 'tg', name, JSON.stringify({ name, chatId: msg.chat.id, tgUser, at: Date.now() })]);
         await L.audit(name, '텔레그램 연결');
-        await tgSend(msg.chat.id, `${name}님, TAP SNS 데스크 알림이 연결됐어요. 게시 실패·로그인 만료 때 알려드릴게요.`);
+        await L.tgSend(msg.chat.id, `${name}님, TAP SNS 데스크 알림이 연결됐어요. 게시 실패·로그인 만료 때 알려드릴게요.`);
       } else {
-        await tgSend(msg.chat.id, '연결 코드가 만료됐어요. 대시보드에서 "텔레그램 연결"을 다시 눌러 주세요.');
+        await L.tgSend(msg.chat.id, '연결 코드가 만료됐어요. 대시보드에서 "텔레그램 연결"을 다시 눌러 주세요.');
       }
     }
     return L.send(res, 200, { ok: true });

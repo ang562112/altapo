@@ -37,6 +37,17 @@
   #login{max-width:360px;margin:12vh auto}
   .tglist{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
   .hidden{display:none}
+  .qi{display:grid;grid-template-columns:28px 72px 1fr auto;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#12151b}
+  .qi.drag{opacity:.4}.qi.over{border-color:var(--accent)}
+  .qi .h{cursor:grab;color:var(--sub);text-align:center;user-select:none;padding-top:20px}
+  .qi .th{width:72px;height:96px;border-radius:8px;background:#0c0e12 center/cover;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:11px}
+  .qi .t{font-weight:600;margin-bottom:4px}
+  .qi .cap{white-space:pre-wrap;color:var(--sub);font-size:13px;max-height:3.6em;overflow:hidden}
+  .qi .acts{display:flex;flex-direction:column;gap:6px;min-width:120px}
+  .qi .acts button{padding:6px 10px;font-size:13px}
+  .qi textarea{min-height:90px;margin-top:6px}
+  .tag{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-right:4px}
+  @media(max-width:760px){.qi{grid-template-columns:24px 56px 1fr}.qi .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -98,7 +109,14 @@
     <button data-tab="settings">설정</button>
   </nav>
 
-  <section id="tab-queue" class="card"><div class="empty">게시 실행기가 포키 PC의 게시물 폴더를 읽으면 여기에 순서대로 표시됩니다. (2단계에서 연결)</div></section>
+  <section id="tab-queue" class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div class="muted" id="qInfo" style="flex:1 1 auto"></div>
+      <div style="flex:0 0 auto;display:flex;gap:6px"><button class="ghost" id="qShowDone">지난 게시 보기</button><button class="ghost" id="qReload">새로고침</button></div>
+    </div>
+    <div id="qList"></div>
+    <div id="qMsg" class="msg"></div>
+  </section>
   <section id="tab-perf" class="card hidden"><div class="empty">성과 수집이 시작되면 계정 요약·도달 버블 차트·주제/포맷 분석·상세 표·릴스 훅 분석이 표시됩니다. (5단계)</div></section>
   <section id="tab-backlog" class="card hidden"><div class="empty">아이디어 → 기획 → 촬영 → 편집 → 발행 완료 칸반 (5단계)</div></section>
 
@@ -146,6 +164,7 @@ async function boot() {
     $('who').textContent = me + '님';
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     await load();
+    await loadQueue();
   } catch (e) { showLogin(e.message); }
 }
 function showLogin(err) { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); if (err) msg($('lm'), err); }
@@ -209,6 +228,100 @@ document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
   ['queue', 'perf', 'backlog', 'settings'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
 });
+// ---- 게시 대기열 ----
+let Qd = null, showDone = false, editing = null;
+const KIND = { reel: '릴스', photo: '사진', carousel: '캐러셀' };
+const ST = { pending: ['승인 대기', 'b-warn'], approved: ['승인됨', 'b-ok'], posting: ['게시 중', 'b-warn'], done: ['완료', 'b-ok'], failed: ['실패', 'b-bad'], rejected: ['거절', 'b-bad'] };
+const fmt = (ms) => { if (!ms) return '-'; const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+async function loadQueue() {
+  try { Qd = await api('/api/queue'); renderQueue(); } catch (e) { msg($('qMsg'), e.message); }
+}
+function renderQueue() {
+  const all = Qd.items, active = all.filter((i) => ['pending', 'approved', 'posting', 'failed'].includes(i.status));
+  const list = showDone ? all.filter((i) => ['done', 'rejected'].includes(i.status)).reverse() : active;
+  $('qInfo').textContent = Qd.auto.enabled ? `자동 포스팅 중 · 매일 ${Qd.time} 인스타·X 동시 게시` : `수동 승인 모드 · 매일 ${Qd.time} 인스타·X 동시 게시 · 승인된 게시물만 올라갑니다`;
+  $('qShowDone').textContent = showDone ? '대기열 보기' : '지난 게시 보기';
+  if (!list.length) {
+    $('qList').innerHTML = showDone ? '<div class="empty">아직 지난 게시가 없습니다.</div>' :
+      '<div class="empty">대기 중인 게시물이 없습니다.<br>포키 PC 게시물 폴더에 새 폴더를 넣으면 실행기가 여기에 올립니다.' +
+      (all.length ? '' : '<br><br><button class="ghost" id="qDemo">화면 확인용 가상 항목 넣기</button>') + '</div>';
+    const d = $('qDemo'); if (d) d.onclick = () => act('demo');
+    return;
+  }
+  $('qList').innerHTML = list.map((it) => {
+    const [st, sc] = ST[it.status] || [it.status, ''];
+    const when = it.status === 'done' ? '게시 ' + fmt(it.doneAt) : it.postNow ? '바로 올리기 대기' : it.slot ? (it.scheduledAt ? '예약 ' : '예정 ') + fmt(it.slot) : '';
+    const ed = editing === it.id;
+    const acts = showDone ? (it.status === 'done' && !it.demo ? `<button class="ghost" data-a="report">문제 신고</button>` : '') : [
+      it.status === 'pending' ? '<button data-a="approve">승인</button>' : '',
+      ['pending', 'approved'].includes(it.status) ? '<button class="ghost" data-a="postnow">바로 올리기</button><button class="ghost" data-a="sched">예약 시각</button>' : '',
+      it.status === 'failed' ? '<button data-a="retry">다시 시도</button>' : '',
+      ['pending', 'approved', 'failed'].includes(it.status) ? `<button class="ghost" data-a="edit">${ed ? '저장' : '캡션 수정'}</button><button class="ghost" data-a="reject">거절</button>` : '',
+    ].join('');
+    const links = ['ig', 'x'].map((k) => it.results[k] && it.results[k].url ? `<a href="${esc(it.results[k].url)}" target="_blank" rel="noopener" style="color:var(--accent);margin-right:8px">${k === 'ig' ? '인스타' : 'X'} 보기</a>` : '').join('');
+    return `<div class="qi" data-id="${it.id}" draggable="${!showDone}">
+      <div class="h" title="끌어서 순서 변경">${showDone ? '' : '⋮⋮<br><span data-a="up" style="cursor:pointer">▲</span><br><span data-a="down" style="cursor:pointer">▼</span>'}</div>
+      <div class="th" style="${it.thumb ? `background-image:url('${it.thumb}')` : ''}">${it.thumb ? '' : KIND[it.kind] || ''}</div>
+      <div>
+        <div class="t">${esc(it.folder)}</div>
+        <div style="margin-bottom:6px"><span class="badge ${sc}">${st}</span> <span class="tag">${KIND[it.kind] || it.kind}${it.count > 1 ? ' ' + it.count + '장' : ''}</span>${it.topic ? `<span class="tag">주제 ${esc(it.topic)}</span>` : ''}${it.hook ? `<span class="tag">훅 ${esc(it.hook)}</span>` : ''} <span class="muted" style="font-size:12px">${when}${it.approvedBy ? ' · 승인 ' + esc(it.approvedBy) : it.auto ? ' · 자동' : ''}</span></div>
+        ${ed ? `<label>인스타 캡션</label><textarea id="eIg">${esc(it.captions.ig || '')}</textarea><label style="margin-top:6px">X 캡션</label><textarea id="eX">${esc(it.captions.x || '')}</textarea>` :
+          `<div class="cap">${esc(it.captions.ig || 'AI 캡션 생성 전')}</div>`}
+        ${it.error ? `<div class="msg err">${esc(it.error)}</div>` : ''}${links ? `<div style="margin-top:6px;font-size:13px">${links}</div>` : ''}
+      </div>
+      <div class="acts">${acts}</div>
+    </div>`;
+  }).join('');
+  bindQueue(list);
+}
+async function act(action, body = {}) {
+  try { await api('/api/queue?action=' + action, { method: 'POST', body: JSON.stringify(body) }); await loadQueue(); load(); }
+  catch (e) { msg($('qMsg'), e.message); }
+}
+function currentOrder() { return [...document.querySelectorAll('#qList .qi')].map((el) => el.dataset.id); }
+async function saveOrder() {
+  const shown = currentOrder(), rest = Qd.items.map((i) => i.id).filter((id) => !shown.includes(id));
+  await act('reorder', { ids: [...shown, ...rest] });
+}
+function bindQueue() {
+  document.querySelectorAll('#qList .qi').forEach((el) => {
+    const id = el.dataset.id;
+    el.querySelectorAll('[data-a]').forEach((b) => b.onclick = async () => {
+      const a = b.dataset.a;
+      if (a === 'up' || a === 'down') {
+        const sib = a === 'up' ? el.previousElementSibling : el.nextElementSibling;
+        if (sib) { a === 'up' ? sib.before(el) : sib.after(el); saveOrder(); }
+      } else if (a === 'edit') {
+        if (editing === id) { const ig = $('eIg').value, x = $('eX').value; editing = null; await act('caption', { id, ig, x }); }
+        else { editing = id; renderQueue(); }
+      } else if (a === 'sched') {
+        const v = prompt('예약 시각 (예: 2026-12-10 19:00). 비우면 자동 배정으로 돌아갑니다.');
+        if (v === null) return;
+        if (!v.trim()) return act('schedule', { id, at: null });
+        const t = new Date(v.trim().replace(' ', 'T')).getTime();
+        if (!Number.isFinite(t)) return msg($('qMsg'), '시각 형식이 올바르지 않습니다');
+        act('schedule', { id, at: t });
+      } else if (a === 'reject') { if (confirm('거절하면 자동 전환 카운트가 0으로 돌아갑니다. 거절할까요?')) act('reject', { id }); }
+      else if (a === 'report') { if (confirm('문제를 신고하면 자동 포스팅이 꺼지고 카운트가 0으로 돌아갑니다. 신고할까요?')) act('report', { id }); }
+      else if (a === 'postnow') { if (confirm('승인하고 바로 인스타·X에 올릴까요? (실행기가 다음 확인 때 게시)')) act('postnow', { id }); }
+      else act(a, { id });
+    });
+    el.ondragstart = (e) => { el.classList.add('drag'); e.dataTransfer.setData('text/plain', id); };
+    el.ondragend = () => el.classList.remove('drag');
+    el.ondragover = (e) => { e.preventDefault(); el.classList.add('over'); };
+    el.ondragleave = () => el.classList.remove('over');
+    el.ondrop = (e) => {
+      e.preventDefault(); el.classList.remove('over');
+      const src = document.querySelector(`#qList .qi[data-id="${e.dataTransfer.getData('text/plain')}"]`);
+      if (!src || src === el) return;
+      const r = el.getBoundingClientRect();
+      (e.clientY - r.top > r.height / 2) ? el.after(src) : el.before(src);
+      saveOrder();
+    };
+  });
+}
+$('qReload').onclick = loadQueue;
+$('qShowDone').onclick = () => { showDone = !showDone; renderQueue(); };
 boot();
 </script>
 </body>

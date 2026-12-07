@@ -2,5 +2,5 @@
   "name": "tap-sns-dashboard",
   "private": true,
   "version": "0.1.0",
-  "scripts": { "test": "node --test test/lib.test.js" }
+  "scripts": { "test": "node --test test/lib.test.js test/queue.test.js" }
 }
