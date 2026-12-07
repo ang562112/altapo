@@ -48,6 +48,51 @@
   .qi textarea{min-height:90px;margin-top:6px}
   .tag{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-right:4px}
   @media(max-width:760px){.qi{grid-template-columns:24px 56px 1fr}.qi .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+  .pf-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+  .pf-filters select{width:auto;min-width:130px}
+  .pf-filters .src{margin-left:auto;font-size:12px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{background:transparent;color:var(--sub);border-radius:0;padding:7px 12px;font-weight:500}
+  .seg button.on{background:var(--accent);color:#0b0d12;font-weight:600}
+  h2.sec{font-size:15px;margin:22px 0 10px;font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .kpi .k{color:var(--sub);font-size:12px}
+  .kpi .v{font-size:clamp(22px,3vw,28px);font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kpi .d{font-size:12px;color:var(--sub)}
+  .up{color:var(--ok)}.down{color:var(--bad)}
+  .fig{position:relative;height:340px}
+  .fig svg{position:absolute;inset:0;width:100%;height:100%}
+  .tip{position:absolute;pointer-events:none;background:#0b0d12;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;max-width:240px;z-index:2}
+  .note{font-size:12px;margin-top:8px}
+  .ct{font-weight:600;margin-bottom:10px}
+  .hb{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+  .hb .tr{height:12px;background:#0c0e12;border-radius:4px;overflow:hidden}
+  .hb .tr i{display:block;height:100%;background:var(--accent);border-radius:4px}
+  .hb .val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  .ref{font-size:11px;color:var(--warn);border:1px solid #6b5317;border-radius:6px;padding:0 5px;margin-left:4px}
+  .scroll{overflow-x:auto}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th,.tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  .tbl th{color:var(--sub);font-weight:500;cursor:pointer;user-select:none}
+  .tbl th.on{color:var(--text)}
+  .tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tbl td.t{white-space:normal;min-width:180px}
+  .tbl tr.fresh td{opacity:.55}
+  .facts,.hyps{margin:0;padding-left:18px;line-height:1.6;font-size:13px}
+  .hyps li{color:#cdd3ff}
+  .hyp-badge{font-size:11px;color:#cdd3ff;border:1px dashed #5a6bc2;border-radius:6px;padding:0 6px;font-weight:500}
+  .lr{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .kanban{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  @media(max-width:900px){.kanban{grid-template-columns:repeat(5,minmax(220px,1fr));overflow-x:auto}}
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:240px}
+  .col.over{border-color:var(--accent)}
+  .col h3{font-size:13px;margin:2px 2px 10px;display:flex;justify-content:space-between}
+  .kc{background:#12151b;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;cursor:grab}
+  .kc .kt{font-weight:600;font-size:13px}
+  .kc .km{color:var(--sub);font-size:12px;margin-top:4px;white-space:pre-wrap}
+  .kc .kb{display:flex;gap:4px;margin-top:8px}
+  .kc .kb button{padding:3px 8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -117,8 +162,44 @@
     <div id="qList"></div>
     <div id="qMsg" class="msg"></div>
   </section>
-  <section id="tab-perf" class="card hidden"><div class="empty">성과 수집이 시작되면 계정 요약·도달 버블 차트·주제/포맷 분석·상세 표·릴스 훅 분석이 표시됩니다. (5단계)</div></section>
-  <section id="tab-backlog" class="card hidden"><div class="empty">아이디어 → 기획 → 촬영 → 편집 → 발행 완료 칸반 (5단계)</div></section>
+  <section id="tab-perf" class="hidden">
+    <div class="card pf-filters">
+      <div class="seg" id="fPlat"><button data-v="ig" class="on">인스타그램</button><button data-v="x">X</button></div>
+      <div class="seg" id="fPeriod"><button data-v="30" class="on">30일</button><button data-v="90">90일</button><button data-v="all">전체</button></div>
+      <select id="fFormat"><option value="all">모든 포맷</option><option value="reel">릴스</option><option value="carousel">캐러셀</option><option value="photo">사진</option></select>
+      <select id="fTopic"><option value="all">모든 주제</option></select>
+      <div class="muted src" id="pfSrc"></div>
+    </div>
+    <div id="pfEmpty" class="card empty hidden">아직 수집된 성과가 없습니다. 포키 PC 실행기가 하루 1번 인스타·X 숫자를 읽어 오면 여기에 표시됩니다.</div>
+    <div id="pfBody">
+      <h2 class="sec">① 계정 성과 요약</h2>
+      <div class="kpis" id="kpis"></div>
+      <h2 class="sec">② 게시물별 도달 <span class="muted" id="bubLegend"></span></h2>
+      <div class="card"><div class="fig" id="bub"><svg id="bubSvg"></svg><div class="tip hidden" id="tip"></div></div><div class="muted note" id="bubNote"></div></div>
+      <h2 class="sec">③ 주제·포맷별 성과</h2>
+      <div class="grid2"><div class="card"><div class="ct" id="barTopicT"></div><div id="barTopic"></div></div><div class="card"><div class="ct" id="barFormatT"></div><div id="barFormat"></div></div></div>
+      <h2 class="sec">④ 게시물별 상세</h2>
+      <div class="card scroll"><table class="tbl" id="tbl"></table></div>
+      <h2 class="sec" id="hookH">⑤ 릴스 훅·구성 분석</h2>
+      <div class="grid2" id="hookBox">
+        <div class="card"><div class="ct">훅 유형별 평균 넘김률 <span class="muted">(낮을수록 좋음)</span></div><div id="hookBars"></div>
+          <div class="ct" style="margin-top:16px">넘김률이 높은 릴스</div><div id="lowReels"></div></div>
+        <div class="card"><div class="ct">데이터에서 확인된 사실</div><ul class="facts" id="facts"></ul>
+          <div class="ct" style="margin-top:16px">AI 분석 가설 <span class="hyp-badge">추정</span></div><ul class="hyps" id="hyps"></ul>
+          <div class="ct" style="margin-top:16px">다음 실험 제안</div><ul class="hyps" id="exps"></ul></div>
+      </div>
+      <div class="muted note" id="pfRules"></div>
+    </div>
+  </section>
+
+  <section id="tab-backlog" class="hidden">
+    <div class="card" style="margin-bottom:12px"><div class="row" style="align-items:flex-end">
+      <div style="flex:2 1 240px"><label>새 아이디어</label><input id="bkTitle" placeholder="예: 광장시장 숨은 메뉴 3가지 릴스"></div>
+      <div style="flex:3 1 260px"><label>메모(선택)</label><input id="bkMemo" placeholder="참고한 인사이트, 훅 아이디어"></div>
+      <div style="flex:0 0 auto"><button id="bkAdd">추가</button></div></div>
+      <div id="bkMsg" class="msg"></div></div>
+    <div class="kanban" id="kanban"></div>
+  </section>
 
   <section id="tab-settings" class="card hidden">
     <div class="grid2">
@@ -172,6 +253,7 @@ async function boot() {
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     await load();
     await loadQueue();
+    loadPerf(); loadBacklog();
   } catch (e) { showLogin(e.message); }
 }
 function showLogin(err) { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); if (err) msg($('lm'), err); }
@@ -339,6 +421,196 @@ function bindQueue() {
 }
 $('qReload').onclick = loadQueue;
 $('qShowDone').onclick = () => { showDone = !showDone; renderQueue(); };
+// ---- 성과데스크 (그로스플래닛 SNS 대시보드 6가지 기능) ----
+let P = null, sortKey = 'date', sortDir = -1, bubPts = [];
+const pf = { plat: 'ig', period: '30', format: 'all', topic: 'all' };
+const FMT = { reel: '릴스', carousel: '캐러셀', photo: '사진' };
+const FCOL = { reel: '#7c9cff', carousel: '#3ecf8e', photo: '#f5a524' };
+const nf = (v) => (v == null ? '수집 안 됨' : Math.round(v).toLocaleString('ko-KR'));
+const pc = (v) => (v == null || !Number.isFinite(v) ? '-' : (v * 100).toFixed(1) + '%');
+const avg = (a) => { const v = a.filter((x) => x != null && Number.isFinite(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+const med = (a) => { const v = a.filter((x) => x != null).sort((p, q) => p - q); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+const dstr = (ms) => { const d = new Date(ms); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; };
+const ref = (n) => (n < 3 ? '<span class="ref">참고용</span>' : '');
+
+async function loadPerf() {
+  try { P = await api('/api/perf'); } catch (e) { P = { posts: [], account: {}, insights: [] }; }
+  const topics = [...new Set((P.posts || []).map((p) => p.topic).filter(Boolean))].sort();
+  $('fTopic').innerHTML = '<option value="all">모든 주제</option>' + topics.map((t) => `<option>${esc(t)}</option>`).join('');
+  renderPerf();
+}
+function rows() {
+  const now = Date.now();
+  return (P.posts || []).filter((p) => p.platform === pf.plat && (pf.period === 'all' || now - p.date <= Number(pf.period) * 864e5)
+    && (pf.format === 'all' || p.format === pf.format) && (pf.topic === 'all' || p.topic === pf.topic))
+    .map((p) => Object.assign({}, p, {
+      saveRate: p.saves != null && p.reach ? p.saves / p.reach : null,
+      shareRate: p.shares != null && p.reach ? p.shares / p.reach : null,
+      likeRate: p.likes != null && p.views ? p.likes / p.views : null,
+      fresh: now - p.date < 864e5,
+    }));
+}
+function renderPerf() {
+  const has = P && P.posts && P.posts.length;
+  $('pfEmpty').classList.toggle('hidden', !!has); $('pfBody').classList.toggle('hidden', !has);
+  $('pfSrc').textContent = !P || !P.source ? '' : P.source === 'demo' ? '데이터 출처: 가상 데이터 데모' : '데이터 출처: Aside 수집 · ' + fmt(P.collectedAt);
+  if (!has) return;
+  const all = rows(), ok = all.filter((p) => !p.fresh), ig = pf.plat === 'ig';
+  renderKpis(all, ok, ig); drawBubble(); renderBars(ok, ig); renderTable(all, ig); renderHooks(ok, ig);
+  const fresh = all.length - ok.length;
+  $('pfRules').textContent = `집계: 단순평균 · 표본 n=${ok.length}건${fresh ? ` (발행 24시간 미만 ${fresh}건은 평균·중앙값에서 제외)` : ''} · 저장률 = 저장 ÷ 도달, 공유율 = 공유 ÷ 도달 · 발행 후 경과 기간은 보정하지 않았으니 오래된 게시물이 유리할 수 있어요 · 표본 3건 미만은 참고용.`;
+}
+function renderKpis(all, ok, ig) {
+  const a = ((P.account || {})[pf.plat]) || {};
+  const delta = a.followers != null && a.followersPrev != null ? a.followers - a.followersPrev : null;
+  const reels = ok.filter((p) => p.format === 'reel');
+  const cards = ig ? [
+    ['팔로워', nf(a.followers), delta == null ? '' : `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${delta.toLocaleString('ko-KR')}</span> 이전 30일 대비`],
+    ['최근 30일 조회수', nf(a.views30), '계정 전체 · 재생·노출 횟수'],
+    ['최근 30일 도달', nf(a.reach30), '계정 전체 · 중복 제외 계정 수'],
+    ['게시물 수', all.length.toLocaleString('ko-KR'), '선택 기간'],
+    ['평균 도달', nf(avg(ok.map((p) => p.reach))), `단순평균 · n=${ok.length}`],
+    ['평균 저장률', pc(avg(ok.map((p) => p.saveRate))), `저장 ÷ 도달 · n=${ok.length}`],
+    ['평균 공유율', pc(avg(ok.map((p) => p.shareRate))), `공유 ÷ 도달 · n=${ok.length}`],
+    ['릴스 평균 넘김률', pc(avg(reels.map((p) => p.skipRate))), `낮을수록 좋음 · 릴스 n=${reels.length}`],
+    ['릴스 평균 시청', avg(reels.map((p) => p.avgWatch)) == null ? '-' : avg(reels.map((p) => p.avgWatch)).toFixed(1) + '초', `릴스 n=${reels.length}`],
+  ] : [
+    ['팔로워', nf(a.followers), delta == null ? 'X는 공개 숫자만 수집' : `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${delta}</span> 이전 30일 대비`],
+    ['게시물 수', all.length.toLocaleString('ko-KR'), '선택 기간'],
+    ['평균 조회', nf(avg(ok.map((p) => p.views))), `단순평균 · n=${ok.length}`],
+    ['평균 좋아요', nf(avg(ok.map((p) => p.likes))), `n=${ok.length}`],
+    ['평균 리포스트', nf(avg(ok.map((p) => p.reposts))), `n=${ok.length}`],
+    ['좋아요율', pc(avg(ok.map((p) => p.likeRate))), '좋아요 ÷ 조회'],
+  ];
+  $('kpis').innerHTML = cards.map(([k, v, d]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+}
+function drawBubble() {
+  const s = $('bubSvg'), box = $('bub'), W = box.clientWidth, H = box.clientHeight;
+  if (!W || !P || !P.posts) return;
+  const ig = pf.plat === 'ig', data = rows().filter((p) => (ig ? p.reach : p.views) > 0);
+  const yk = ig ? 'reach' : 'views', rk = ig ? 'saves' : 'likes';
+  $('bubLegend').innerHTML = Object.keys(FMT).map((f) => `<span style="color:${FCOL[f]};margin-left:10px">● ${FMT[f]}</span>`).join('');
+  $('bubNote').textContent = ig ? '가로: 발행일 · 세로: 도달(로그 눈금) · 원 크기: 저장 수 · 점선: 도달 중앙값' : '가로: 발행일 · 세로: 조회(로그 눈금) · 원 크기: 좋아요 수 · 점선: 조회 중앙값';
+  if (!data.length) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#9097a6" text-anchor="middle" font-size="13">조건에 맞는 게시물이 없습니다</text>`; bubPts = []; return; }
+  const narrow = W < 520, L0 = narrow ? 36 : 52, R0 = 16, T0 = 14, B0 = 28;
+  const xs = data.map((p) => p.date), x0 = Math.min(...xs) - 864e5, x1 = Math.max(...xs) + 864e5;
+  const ys = data.map((p) => p[yk]), lo = Math.log10(Math.max(1, Math.min(...ys) * 0.7)), hi = Math.log10(Math.max(...ys) * 1.4);
+  const X = (v) => L0 + (v - x0) / (x1 - x0) * (W - L0 - R0), Y = (v) => T0 + (1 - (Math.log10(v) - lo) / (hi - lo || 1)) * (H - T0 - B0);
+  const rmax = Math.max(1, ...data.map((p) => p[rk] || 0)), Rr = (v) => 4 + Math.sqrt((v || 0) / rmax) * (narrow ? 14 : 20);
+  let g = '';
+  for (let e = Math.ceil(lo); e <= Math.floor(hi); e++) {
+    const v = 10 ** e, y = Y(v);
+    g += `<line x1="${L0}" x2="${W - R0}" y1="${y}" y2="${y}" stroke="#262a33"/><text x="${L0 - 6}" y="${y + 4}" fill="#9097a6" font-size="11" text-anchor="end">${v >= 1e6 ? v / 1e6 + 'M' : v >= 1e3 ? v / 1e3 + 'K' : v}</text>`;
+  }
+  const ticks = narrow ? 3 : 6;
+  for (let i = 0; i <= ticks; i++) { const t = x0 + (x1 - x0) * i / ticks, d = new Date(t); g += `<text x="${X(t)}" y="${H - 8}" fill="#9097a6" font-size="11" text-anchor="middle">${d.getMonth() + 1}/${d.getDate()}</text>`; }
+  const m = med(data.filter((p) => !p.fresh).map((p) => p[yk]));
+  if (m) g += `<line x1="${L0}" x2="${W - R0}" y1="${Y(m)}" y2="${Y(m)}" stroke="#e8eaf0" stroke-dasharray="4 4" opacity=".6"/><text x="${W - R0}" y="${Y(m) - 5}" fill="#e8eaf0" font-size="11" text-anchor="end" opacity=".8">중앙값 ${Math.round(m).toLocaleString('ko-KR')}</text>`;
+  bubPts = data.map((p) => ({ p, x: X(p.date), y: Y(p[yk]), r: Rr(p[rk]) })).sort((a, b) => b.r - a.r);
+  g += bubPts.map((b, i) => `<circle data-i="${i}" cx="${b.x}" cy="${b.y}" r="${b.r}" fill="${FCOL[b.p.format] || '#999'}" fill-opacity=".55" stroke="${FCOL[b.p.format] || '#999'}"/>`).join('');
+  s.innerHTML = g;
+}
+$('bub').onmousemove = (e) => {
+  const tip = $('tip'), c = e.target.closest('circle');
+  if (!c) { tip.classList.add('hidden'); return; }
+  const b = bubPts[Number(c.dataset.i)], p = b.p, ig = p.platform === 'ig';
+  tip.innerHTML = `<b>${esc(p.title)}</b><br>${dstr(p.date)} · ${FMT[p.format] || p.format} · ${esc(p.topic || '')}<br>` + (ig
+    ? `도달 ${nf(p.reach)} · 조회 ${nf(p.views)}<br>저장 ${nf(p.saves)} (${pc(p.saves / p.reach)}) · 공유 ${nf(p.shares)}` + (p.format === 'reel' ? `<br>넘김률 ${pc(p.skipRate)} · 평균 시청 ${p.avgWatch ?? '-'}초` : '')
+    : `조회 ${nf(p.views)} · 좋아요 ${nf(p.likes)}<br>리포스트 ${nf(p.reposts)} · 답글 ${nf(p.replies)}`);
+  tip.classList.remove('hidden');
+  const r = $('bub').getBoundingClientRect(), tx = e.clientX - r.left + 14;
+  tip.style.left = Math.min(tx, r.width - 250) + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 10) + 'px';
+};
+$('bub').onmouseleave = () => $('tip').classList.add('hidden');
+const bubObs = new ResizeObserver(() => { if (!$('tab-perf').classList.contains('hidden')) drawBubble(); });
+bubObs.observe($('bub'));
+
+function barRows(groups, fmtv, invert) {
+  const vals = groups.map((g) => g.v).filter((v) => v != null), mx = Math.max(...vals, 0) || 1;
+  return groups.map((g) => `<div class="hb"><div>${esc(g.k)} <span class="muted">(${g.n})</span>${ref(g.n)}</div><div class="tr"><i style="width:${g.v == null ? 0 : (g.v / mx * 100).toFixed(1)}%;${invert ? 'background:#f0616d' : ''}"></i></div><div class="val">${fmtv(g.v)}</div></div>`).join('') || '<div class="muted">데이터 없음</div>';
+}
+function group(list, key, valFn) {
+  const m = new Map();
+  for (const p of list) { const k = p[key] || '기타'; if (!m.has(k)) m.set(k, []); m.get(k).push(p); }
+  return [...m.entries()].map(([k, a]) => ({ k: key === 'format' ? FMT[k] || k : k, n: a.length, v: avg(a.map(valFn)) })).sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
+}
+function renderBars(ok, ig) {
+  const f = ig ? (p) => p.saveRate : (p) => p.likeRate, lab = ig ? '평균 저장률' : '평균 좋아요율';
+  $('barTopicT').innerHTML = `주제별 ${lab} <span class="muted">(괄호: 게시물 수)</span>`;
+  $('barFormatT').innerHTML = `포맷별 ${lab} <span class="muted">(괄호: 게시물 수)</span>`;
+  $('barTopic').innerHTML = barRows(group(ok, 'topic', f), pc);
+  $('barFormat').innerHTML = barRows(group(ok, 'format', f), pc);
+}
+function renderTable(all, ig) {
+  const cols = ig ? [['date', '발행일'], ['format', '포맷'], ['topic', '주제'], ['title', '제목'], ['reach', '도달', 1], ['views', '조회', 1], ['saves', '저장', 1], ['saveRate', '저장률', 1], ['shareRate', '공유율', 1], ['skipRate', '넘김률', 1], ['avgWatch', '평균 시청', 1]]
+    : [['date', '발행일'], ['format', '포맷'], ['topic', '주제'], ['title', '제목'], ['views', '조회', 1], ['likes', '좋아요', 1], ['reposts', '리포스트', 1], ['replies', '답글', 1], ['likeRate', '좋아요율', 1]];
+  if (!cols.some((c) => c[0] === sortKey)) sortKey = 'date';
+  const list = all.slice().sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+  const cell = (p, k) => {
+    const v = p[k];
+    if (k === 'date') return dstr(v);
+    if (k === 'format') return FMT[v] || v;
+    if (k === 'title') return p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(v)}</a>` : esc(v);
+    if (/Rate$/.test(k)) return k === 'skipRate' && p.format !== 'reel' ? '-' : pc(v);
+    if (k === 'avgWatch') return p.format !== 'reel' || v == null ? '-' : v.toFixed(1) + '초';
+    if (k === 'topic') return esc(v || '');
+    return v == null ? '<span class="muted">-</span>' : Math.round(v).toLocaleString('ko-KR');
+  };
+  $('tbl').innerHTML = `<thead><tr>${cols.map(([k, l, n]) => `<th data-k="${k}" class="${n ? 'n' : ''} ${k === sortKey ? 'on' : ''}">${l}${k === sortKey ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+    <tbody>${list.map((p) => `<tr class="${p.fresh ? 'fresh' : ''}" title="${p.fresh ? '발행 24시간 미만: 평균 비교에서 제외' : ''}">${cols.map(([k, , n]) => `<td class="${n ? 'n' : ''} ${k === 'title' ? 't' : ''}">${cell(p, k)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('tbl').querySelectorAll('th').forEach((th) => th.onclick = () => { const k = th.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; } renderTable(all, ig); });
+}
+function renderHooks(ok, ig) {
+  $('hookH').classList.toggle('hidden', !ig); $('hookBox').classList.toggle('hidden', !ig);
+  if (!ig) return;
+  const reels = ok.filter((p) => p.format === 'reel' && p.skipRate != null);
+  const hooks = group(reels.filter((p) => p.hook), 'hook', (p) => p.skipRate).sort((a, b) => a.v - b.v);
+  $('hookBars').innerHTML = barRows(hooks, pc, true);
+  const low = reels.slice().sort((a, b) => b.skipRate - a.skipRate).slice(0, 3);
+  $('lowReels').innerHTML = low.map((p) => `<div class="lr"><span>${esc(p.title)} <span class="muted">· ${esc(p.hook || '훅 미분류')}</span></span><span class="down" style="white-space:nowrap">${pc(p.skipRate)}</span></div>`).join('') || '<div class="muted">릴스 데이터 없음</div>';
+  const facts = [];
+  if (hooks.length >= 2) facts.push(`훅 유형 중 '${hooks[0].k}'의 평균 넘김률이 ${pc(hooks[0].v)}로 가장 낮고, 가장 높은 건 '${hooks[hooks.length - 1].k}' (${pc(hooks[hooks.length - 1].v)})입니다.${hooks[0].n < 3 || hooks[hooks.length - 1].n < 3 ? ' (표본 3건 미만 포함, 참고용)' : ''}`);
+  const tp = group(ok, 'topic', (p) => p.saveRate);
+  if (tp.length && tp[0].v != null) facts.push(`저장률이 가장 높은 주제는 '${tp[0].k}' (${pc(tp[0].v)}, ${tp[0].n}건)입니다.`);
+  const fm = group(ok, 'format', (p) => p.reach);
+  if (fm.length && fm[0].v != null) facts.push(`평균 도달이 가장 높은 포맷은 ${fm[0].k} (${nf(fm[0].v)}, ${fm[0].n}건)입니다.`);
+  $('facts').innerHTML = facts.map((f) => `<li>${esc(f)}</li>`).join('') || '<li class="muted">데이터가 더 쌓이면 표시됩니다.</li>';
+  const ins = P.insights || [];
+  $('hyps').innerHTML = ins.filter((i) => i.kind === 'hypothesis').map((i) => `<li>${esc(i.text)}</li>`).join('') || '<li class="muted">성과 수집 때 AI가 가설을 만듭니다.</li>';
+  $('exps').innerHTML = ins.filter((i) => i.kind === 'experiment').map((i) => `<li>${esc(i.text)}</li>`).join('') || '<li class="muted">-</li>';
+}
+function seg(id, key) {
+  $(id).querySelectorAll('button').forEach((b) => b.onclick = () => { pf[key] = b.dataset.v; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); renderPerf(); });
+}
+seg('fPlat', 'plat'); seg('fPeriod', 'period');
+$('fFormat').onchange = (e) => { pf.format = e.target.value; renderPerf(); };
+$('fTopic').onchange = (e) => { pf.topic = e.target.value; renderPerf(); };
+
+// ---- 기획 백로그 칸반 ----
+const KCOLS = [['idea', '아이디어'], ['plan', '기획'], ['shoot', '촬영'], ['edit', '편집'], ['done', '발행 완료']];
+let BK = [];
+async function loadBacklog() { try { BK = (await api('/api/backlog')).cards; renderBacklog(); } catch (e) { msg($('bkMsg'), e.message); } }
+async function bk(action, body) { try { BK = (await api('/api/backlog?action=' + action, { method: 'POST', body: JSON.stringify(body) })).cards; renderBacklog(); } catch (e) { msg($('bkMsg'), e.message); } }
+function renderBacklog() {
+  $('kanban').innerHTML = KCOLS.map(([c, l], ci) => {
+    const cards = BK.filter((k) => k.col === c);
+    return `<div class="col" data-col="${c}"><h3><span>${l}</span><span class="muted">${cards.length}</span></h3>${cards.map((k) => `<div class="kc" draggable="true" data-id="${k.id}">
+      <div class="kt">${esc(k.title)}</div>${k.memo ? `<div class="km">${esc(k.memo)}</div>` : ''}
+      <div class="kb">${ci > 0 ? `<button class="ghost" data-mv="${KCOLS[ci - 1][0]}">◀</button>` : ''}${ci < 4 ? `<button class="ghost" data-mv="${KCOLS[ci + 1][0]}">▶</button>` : ''}<button class="ghost" data-del="1" style="margin-left:auto">삭제</button></div></div>`).join('')}</div>`;
+  }).join('');
+  $('kanban').querySelectorAll('.kc').forEach((el) => {
+    const id = el.dataset.id;
+    el.querySelectorAll('[data-mv]').forEach((b) => b.onclick = () => bk('move', { id, col: b.dataset.mv }));
+    el.querySelector('[data-del]').onclick = async () => { if (await ask('이 카드를 삭제할까요?')) bk('del', { id }); };
+    el.ondragstart = (e) => e.dataTransfer.setData('text/plain', id);
+  });
+  $('kanban').querySelectorAll('.col').forEach((col) => {
+    col.ondragover = (e) => { e.preventDefault(); col.classList.add('over'); };
+    col.ondragleave = () => col.classList.remove('over');
+    col.ondrop = (e) => { e.preventDefault(); col.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); const k = BK.find((x) => x.id === id); if (k && k.col !== col.dataset.col) bk('move', { id, col: col.dataset.col }); };
+  });
+}
+$('bkAdd').onclick = async () => { const t = $('bkTitle').value.trim(); if (!t) return msg($('bkMsg'), '제목을 적어 주세요'); await bk('add', { title: t, memo: $('bkMemo').value }); $('bkTitle').value = ''; $('bkMemo').value = ''; msg($('bkMsg'), '', true); };
 boot();
 </script>
 </body>

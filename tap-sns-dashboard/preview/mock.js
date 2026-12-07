@@ -35,6 +35,53 @@
     { id: 'd2', folder: '20261206_을지로 노포', kind: 'reel', status: 'done', approvedBy: '알피', doneAt: last, topic: '음식', hook: '결과 먼저', thumb: thumb('#8e2de2', '#4a00e0', 'REEL'),
       results: { ig: { ok: true, url: 'https://www.instagram.com/korearills/' }, x: { ok: true, url: 'https://x.com/yamichan12khu0' } }, captions: { ig: '을지로 40년 노포 🍜', x: 'A 40-year-old spot in Euljiro 🍜' } },
   ];
+  // ---- 성과 가상 데이터(일정한 난수로 매번 같은 값) ----
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const TOP = ['여행', '음식', '문화', '일상'], HOOK = ['공감', '결과 먼저', '숫자 약속'];
+  const TITLES = { 여행: ['성수동 카페거리', '남산 야경', '북촌 한옥마을', '부산 해운대 새벽', '제주 오름 산책', '강릉 커피거리', '전주 한옥마을'],
+    음식: ['광장시장 빈대떡', '을지로 노포', '망원시장 먹거리', '편의점 신상 리뷰', '서울 냉면 3대장', '떡볶이 지도'],
+    문화: ['경복궁 한복', '홍대 버스킹', 'K팝 굿즈샵', '서울 야간 궁궐', '한글 간판 투어'], 일상: ['한강 피크닉', '서울 출근길', '코인노래방', '지하철 꿀팁', '한국 마트 장보기'] };
+  const posts = [];
+  for (let i = 0; i < 34; i++) {
+    const topic = TOP[Math.floor(rnd() * 4)], fmtR = rnd(), format = fmtR < 0.5 ? 'reel' : fmtR < 0.8 ? 'carousel' : 'photo';
+    const date = i === 0 ? NOW0 - 0.4 * DAY : NOW0 - Math.floor(i * 2.8 * DAY + rnd() * DAY);
+    const base = format === 'reel' ? 5200 : format === 'carousel' ? 2600 : 1300, topicBoost = { 여행: 1.3, 음식: 1.5, 문화: 1.0, 일상: 0.7 }[topic];
+    const reach = Math.round(base * topicBoost * (0.35 + rnd() * 2.4) * (rnd() < 0.08 ? 6 : 1));
+    const hook = format === 'reel' ? HOOK[Math.floor(rnd() * 3)] : '';
+    const saveR = (format === 'carousel' ? 0.045 : 0.018) * (0.5 + rnd()) * (topic === '음식' ? 1.4 : 1);
+    const names = TITLES[topic];
+    posts.push({ id: 'ig' + i, platform: 'ig', date, format, topic, hook, title: names[i % names.length] + (format === 'reel' ? ' 릴스' : format === 'carousel' ? ' 모음' : ''),
+      url: 'https://www.instagram.com/korearills/', reach, views: Math.round(reach * (1.3 + rnd())), saves: Math.round(reach * saveR), shares: Math.round(reach * 0.012 * (0.4 + rnd())),
+      likes: Math.round(reach * 0.06), comments: Math.round(reach * 0.004),
+      skipRate: format === 'reel' ? +(({ 공감: 0.52, '결과 먼저': 0.38, '숫자 약속': 0.44 }[hook]) + (rnd() - 0.5) * 0.16).toFixed(3) : null,
+      avgWatch: format === 'reel' ? +(4 + rnd() * 9).toFixed(1) : null });
+  }
+  for (let i = 0; i < 26; i++) {
+    const src = posts[i], views = Math.round(src.reach * (0.15 + rnd() * 0.5));
+    posts.push({ id: 'x' + i, platform: 'x', date: src.date + 3600e3, format: src.format === 'carousel' ? 'photo' : src.format, topic: src.topic, hook: src.hook, title: src.title,
+      url: 'https://x.com/yamichan12khu0', views, likes: Math.round(views * (0.01 + rnd() * 0.03)), reposts: Math.round(views * 0.003 * rnd() * 3), replies: Math.round(views * 0.002 * rnd() * 2),
+      reach: null, saves: null, shares: null });
+  }
+  const PERF = {
+    source: 'demo', collectedAt: NOW0 - 3 * 3600e3,
+    account: { ig: { followers: 12480, followersPrev: 11930, views30: 318400, reach30: 141200 }, x: { followers: 2310, followersPrev: 2264 } },
+    posts,
+    insights: [
+      { kind: 'hypothesis', text: "'결과 먼저' 훅은 첫 1초에 완성된 장면을 보여 줘서 넘김이 적었을 가능성이 있어요." },
+      { kind: 'hypothesis', text: '음식 주제 캐러셀의 저장률이 높은 건 "나중에 가 볼 곳" 목록으로 저장하기 때문일 가능성이 있어요.' },
+      { kind: 'hypothesis', text: "'공감' 훅 릴스는 도입이 길어 3초 안에 넘겨졌을 가능성이 있어요(표본이 적어 단정하기 어려워요)." },
+      { kind: 'experiment', text: "다음 릴스 2개를 같은 주제로 만들고 첫 장면만 '결과 먼저' vs '숫자 약속'으로 바꿔 넘김률을 비교해 보세요." },
+      { kind: 'experiment', text: '음식 주제는 캐러셀 마지막 장에 "저장해 두고 가 보세요" 문구를 넣어 저장률 변화를 확인해 보세요.' },
+    ],
+  };
+  let BKC = [
+    { id: 'k1', title: '서울 3천원 이하 길거리 음식', memo: "음식 캐러셀 저장률 높음 → 숫자 약속 훅", col: 'idea' },
+    { id: 'k2', title: '외국인이 놀라는 한국 편의점', memo: '', col: 'idea' },
+    { id: 'k3', title: '야경 명소 TOP5 (결과 먼저)', memo: '남산 야경 반응 좋았음', col: 'plan' },
+    { id: 'k4', title: '경복궁 야간 개장 릴스', memo: '', col: 'shoot' },
+    { id: 'k5', title: '광장시장 먹방 컷 편집', memo: '첫 1초에 완성 장면', col: 'edit' },
+    { id: 'k6', title: '한강 피크닉 캐러셀', memo: '발행 24시간 도달 3,120', col: 'done' },
+  ];
   const tg = [{ name: '포키', tgUser: '@poki', at: NOW0 }];
   const me = '미리보기';
   const json = (o, st) => Promise.resolve(new Response(JSON.stringify(o), { status: st || 200, headers: { 'Content-Type': 'application/json' } }));
@@ -48,6 +95,15 @@
     const route = u.pathname.slice(5), action = u.searchParams.get('action') || '', b = opt.body ? JSON.parse(opt.body) : {}, post = (opt.method || 'GET') === 'POST';
     if (route === 'auth') return action === 'logout' ? json({ ok: true }) : json({ me });
     if (route === 'telegram') return json({ ready: false });
+    if (route === 'perf') return json(PERF);
+    if (route === 'backlog') {
+      if (post) {
+        if (action === 'add') BKC.push({ id: 'k' + Date.now(), title: b.title, memo: b.memo || '', col: 'idea' });
+        else if (action === 'move') { const c = BKC.find((x) => x.id === b.id); if (c) c.col = b.col; }
+        else if (action === 'del') BKC = BKC.filter((x) => x.id !== b.id);
+      }
+      return json({ cards: BKC });
+    }
     if (route === 'settings') {
       if (!post) return json({ settings: S, telegram: tg, runnerSeen: Date.now() - 4 * 60e3, login: { ig: { state: 'ok' }, x: { state: 'ok' } }, botReady: false });
       if (b.accounts) for (const k of ['ig', 'x']) if (b.accounts[k]) S.accounts[k].handle = String(b.accounts[k].handle || '').replace(/^@/, '');

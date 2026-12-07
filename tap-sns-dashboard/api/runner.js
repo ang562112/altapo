@@ -43,6 +43,18 @@ module.exports = async (req, res) => {
       return L.send(res, 200, { ok: true });
     }
 
+    if (action === 'perf') {
+      // 하루 1번 성과 저장(최신본) + 스냅샷 기록(최근 120회)
+      if (!Array.isArray(b.posts) || b.posts.length > 1000) return L.send(res, 400, { error: 'posts' });
+      const doc = { source: 'collected', collectedAt: now, account: b.account || {}, posts: b.posts, insights: Array.isArray(b.insights) ? b.insights.slice(0, 20) : [] };
+      const s = JSON.stringify(doc);
+      if (s.length > 900000) return L.send(res, 413, { error: 'too large' });
+      await L.redis(['SET', L.P + 'perf', s]);
+      await L.redis(['LPUSH', L.P + 'perf:snap', s]);
+      await L.redis(['LTRIM', L.P + 'perf:snap', 0, 119]);
+      return L.send(res, 200, { ok: true });
+    }
+
     if (action === 'upsert') {
       const folder = String(b.folder || '').slice(0, 120);
       if (!folder || !KINDS.includes(b.kind)) return L.send(res, 400, { error: 'folder/kind' });
